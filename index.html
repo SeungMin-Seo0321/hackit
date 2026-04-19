@@ -1,1 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thedevhackit by Seo</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070709;
+  --surface:#0f0f12;
+  --surface2:#161619;
+  --border:#1e1e24;
+  --border2:#2a2a32;
+  --txt:#ededf0;
+  --muted:#4a4a58;
+  --muted2:#2a2a34;
+  --blue:#4888f4;
+  --green:#29c97a;
+  --yellow:#f0b429;
+  --red:#f44f4f;
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Pretendard',-apple-system,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font-family:'Pretendard',-apple-system,sans-serif}
+button{cursor:pointer}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 
+#bg-canvas{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 1.4s ease}
+#bg-canvas.ready{opacity:1}
+
+.topbar{
+  height:46px;display:flex;align-items:center;gap:12px;
+  padding:0 20px;
+  background:rgba(10,10,14,.8);
+  border-bottom:1px solid var(--border);
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+.logo{font-size:13px;font-weight:700;letter-spacing:-.3px;color:var(--txt);white-space:nowrap;opacity:0;animation:fadeUp .6s .2s ease forwards}
+.logo-by{font-size:11px;font-weight:400;color:var(--muted);margin-left:6px}
+.divider{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.nav{display:flex;gap:2px}
+.nav-btn{height:28px;padding:0 12px;border-radius:4px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:500;transition:color .15s,background .15s;letter-spacing:-.1px}
+.nav-btn.active,.nav-btn:hover{background:var(--surface2);color:var(--txt)}
+.back-btn{display:none;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;transition:color .15s,border-color .15s}
+.back-btn.show{display:flex}
+.back-btn:hover{color:var(--txt);border-color:var(--border2)}
+
+.page{position:fixed;inset:0;top:46px;z-index:10;overflow:auto}
+
+/* HOME */
+.home{display:none;align-items:center;justify-content:center;min-height:100%;padding:60px 24px;flex-direction:column;gap:52px}
+.home.show{display:flex}
+.home-title{text-align:center;opacity:0;animation:fadeUp .7s .3s ease forwards}
+.home-title h1{font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1;color:var(--txt);margin-bottom:12px}
+.home-title h1 span{color:var(--blue)}
+.home-title p{font-size:11px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase}
+.tool-grid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.tool-card{width:270px;background:rgba(15,15,18,.75);border:1px solid var(--border);border-radius:10px;padding:26px;cursor:pointer;backdrop-filter:blur(14px);transition:border-color .2s,transform .25s;opacity:0}
+.tool-card:nth-child(1){animation:fadeUp .6s .5s ease forwards}
+.tool-card:nth-child(2){animation:fadeUp .6s .62s ease forwards}
+.tool-card:hover{border-color:var(--border2);transform:translateY(-5px)}
+.tc-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.tc-name{font-size:17px;font-weight:700;color:var(--txt);margin-bottom:8px;letter-spacing:-.3px}
+.tc-desc{font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:22px}
+.tc-enter{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted);padding-top:16px;border-top:1px solid var(--border);transition:color .15s}
+.tool-card:hover .tc-enter{color:var(--blue)}
+
+/* VIEWS */
+.view{display:none;min-height:100%}
+.view.show{display:block}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+.anim-in{animation:fadeUp .32s ease both}
+
+/* APK */
+.apk-layout{display:flex;height:calc(100vh - 46px);overflow:hidden;background:rgba(7,7,9,.55);backdrop-filter:blur(22px)}
+.apk-sidebar{width:230px;flex-shrink:0;border-right:1px solid var(--border);background:rgba(12,12,15,.8);display:flex;flex-direction:column;overflow:hidden}
+.apk-main{flex:1;overflow-y:auto;padding:26px}
+.sidebar-head{padding:12px 16px;font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sidebar-list{flex:1;overflow-y:auto;padding:6px 0}
+.sidebar-item{display:flex;align-items:center;gap:8px;padding:6px 14px;cursor:pointer;transition:background .12s;animation:fadeIn .25s ease both}
+.sidebar-item:hover{background:var(--surface2)}
+.sidebar-item.active{background:rgba(72,136,244,.07);border-left:2px solid var(--blue)}
+.si-thumb{width:30px;height:30px;border-radius:4px;object-fit:contain;background:var(--bg);border:1px solid var(--border);flex-shrink:0;padding:2px}
+.si-info{min-width:0;flex:1}
+.si-name{font-size:11px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.si-meta{font-size:10px;color:var(--muted)}
+.ext-badge{font-size:9px;font-weight:600;padding:1px 5px;border-radius:3px;letter-spacing:.3px;text-transform:uppercase;flex-shrink:0}
+.ext-png{background:rgba(72,136,244,.1);color:var(--blue);border:1px solid rgba(72,136,244,.18)}
+.ext-jpg,.ext-jpeg{background:rgba(240,180,41,.1);color:var(--yellow);border:1px solid rgba(240,180,41,.18)}
+.ext-webp{background:rgba(41,201,122,.1);color:var(--green);border:1px solid rgba(41,201,122,.18)}
+.ext-svg{background:rgba(180,100,255,.08);color:#b464ff;border:1px solid rgba(180,100,255,.18)}
+.ext-gif{background:rgba(244,79,79,.08);color:var(--red);border:1px solid rgba(244,79,79,.18)}
+.ext-bmp,.ext-other{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+.dropzone{border:1px dashed var(--border2);border-radius:8px;padding:52px 32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.dropzone:hover,.dropzone.drag{border-color:var(--blue);background:rgba(72,136,244,.03)}
+.dropzone input{display:none}
+.dz-title{font-size:14px;font-weight:600;color:var(--txt);margin-bottom:6px;letter-spacing:-.2px}
+.dz-sub{font-size:12px;color:var(--muted)}
+.dz-sub code{color:var(--blue);font-family:inherit}
+
+.edit-wrap{display:none}
+.edit-wrap.show{display:block;animation:fadeUp .3s ease}
+.edit-header{font-size:10px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.edit-header span{color:var(--txt);font-weight:500;text-transform:none;letter-spacing:0;font-size:13px}
+.edit-body{display:flex;gap:22px;flex-wrap:wrap}
+.edit-preview{width:170px;height:170px;flex-shrink:0;border:1px solid var(--border);border-radius:6px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px}
+.edit-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.edit-fields{flex:1;min-width:240px}
+.field{margin-bottom:13px}
+.field-label{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px}
+.field-input{width:100%;padding:7px 10px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--txt);transition:border-color .15s}
+.field-input:focus{outline:none;border-color:var(--border2)}
+select.field-input option{background:var(--surface)}
+.field-info-box{padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--muted);line-height:1.7}
+.field-info-box b{color:var(--txt);font-weight:500}
+.resize-row{display:flex;gap:6px;align-items:center}
+.resize-sep{font-size:12px;color:var(--muted)}
+.lock-btn{padding:6px 8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;transition:color .12s,border-color .12s;line-height:1;white-space:nowrap}
+.lock-btn.on{color:var(--yellow);border-color:rgba(240,180,41,.25)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.btn-primary{padding:7px 16px;border-radius:4px;border:none;background:var(--blue);color:#fff;font-size:12px;font-weight:500;transition:opacity .15s,transform .12s}
+.btn-primary:hover{opacity:.85}
+.btn-primary:active{transform:scale(.97)}
+.btn-secondary{padding:7px 14px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;transition:color .12s,border-color .12s,transform .12s}
+.btn-secondary:hover{color:var(--txt);border-color:var(--border2)}
+.btn-secondary:active{transform:scale(.97)}
+
+/* SITE */
+.site-layout{display:flex;flex-direction:column;height:calc(100vh - 46px);background:rgba(7,7,9,.5);backdrop-filter:blur(22px)}
+.site-urlbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:rgba(12,12,15,.85);border-bottom:1px solid var(--border);flex-shrink:0}
+.url-input{flex:1;height:28px;padding:0 10px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--txt);transition:border-color .15s}
+.url-input:focus{outline:none;border-color:var(--border2)}
+.url-btn{height:28px;padding:0 14px;border-radius:4px;border:none;background:var(--blue);color:#fff;font-size:12px;font-weight:500;transition:opacity .15s,transform .12s;white-space:nowrap}
+.url-btn:hover{opacity:.85}
+.url-btn:active{transform:scale(.97)}
+.site-body{display:flex;flex:1;overflow:hidden}
+.frame-wrap{flex:1;background:#fff;position:relative;overflow:hidden}
+.site-iframe{width:100%;height:100%;border:none;display:none;opacity:0;transition:opacity .4s}
+.site-iframe.show{display:block}
+.site-iframe.loaded{opacity:1}
+.frame-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--bg)}
+.frame-placeholder.hide{display:none}
+.ph-label{font-size:12px;color:var(--muted)}
+
+.inspector{width:310px;flex-shrink:0;border-left:1px solid var(--border);background:rgba(12,12,15,.9);display:flex;flex-direction:column;overflow:hidden}
+.insp-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.insp-tab{flex:1;height:38px;border:none;background:transparent;font-size:11px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.insp-tab.active{color:var(--txt);border-bottom-color:var(--blue)}
+.insp-tab:hover:not(.active){color:var(--txt)}
+.insp-body{flex:1;overflow-y:auto}
+.insp-section{border-bottom:1px solid var(--border)}
+.insp-section-head{padding:10px 14px;font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center}
+.insp-section-body{padding:8px 14px 14px}
+.css-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border);transition:background .1s;border-radius:3px}
+.css-row:last-child{border-bottom:none}
+.css-row:hover{background:rgba(255,255,255,.015)}
+.css-sel{font-size:9px;color:var(--muted);display:block;margin-bottom:1px}
+.css-prop{font-size:10px;color:var(--blue);letter-spacing:-.1px}
+.css-val{flex:1;font-size:11px;background:transparent;border:none;color:var(--txt);padding:0;min-width:0}
+.css-val:focus{outline:none}
+.css-apply{height:20px;padding:0 7px;border-radius:3px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:9px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;transition:all .12s}
+.css-apply:hover{border-color:var(--blue);color:var(--blue)}
+.sel-query,.sel-prop-i,.sel-val-i{width:100%;height:26px;padding:0 8px;font-size:11px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--txt);margin-bottom:6px;transition:border-color .15s}
+.sel-query:focus,.sel-prop-i:focus,.sel-val-i:focus{outline:none;border-color:var(--border2)}
+.sel-row{display:flex;gap:6px;margin-bottom:6px}
+.sel-row .sel-prop-i,.sel-row .sel-val-i{margin-bottom:0}
+.sel-apply{height:26px;padding:0 10px;border-radius:4px;border:none;background:var(--blue);color:#fff;font-size:11px;font-weight:500;transition:opacity .12s;white-space:nowrap;flex-shrink:0}
+.sel-apply:hover{opacity:.85}
+.sel-apply.ghost{background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.sel-apply.ghost:hover{color:var(--txt);border-color:var(--border2)}
+.custom-css-area{width:100%;height:100px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--txt);font-size:11px;font-family:'Pretendard',-apple-system,sans-serif;padding:8px 10px;resize:vertical;line-height:1.6;transition:border-color .15s}
+.custom-css-area:focus{outline:none;border-color:var(--border2)}
+.apply-full-btn{width:100%;height:30px;margin-top:8px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11px;font-weight:500;transition:all .15s}
+.apply-full-btn:hover{border-color:var(--border2);color:var(--txt)}
+.insp-pad{padding:14px}
+.insp-label{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:block}
+.section-gap{margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.statusbar{height:26px;display:flex;align-items:center;gap:10px;padding:0 14px;border-top:1px solid var(--border);flex-shrink:0;font-size:10px;color:var(--muted)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--muted2);display:inline-block;transition:background .3s}
+.status-dot.ok{background:var(--green)}
+.status-dot.loading{background:var(--yellow);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+.apk-overlay{display:none;position:absolute;inset:0;background:rgba(7,7,9,.88);backdrop-filter:blur(10px);align-items:center;justify-content:center;z-index:100;flex-direction:column;gap:12px}
+.apk-overlay.show{display:flex;animation:fadeIn .2s ease}
+.spinner{width:22px;height:22px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.overlay-txt{font-size:12px;color:var(--muted)}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(8px);background:rgba(20,20,24,.95);border:1px solid var(--border2);border-radius:5px;padding:8px 18px;font-size:11px;color:var(--txt);z-index:999;opacity:0;transition:all .2s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(16px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.css-log-item{font-size:10px;color:var(--muted);line-height:1.8;border-left:2px solid var(--border2);padding-left:6px;margin-bottom:4px;font-family:monospace;animation:slideIn .2s ease}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div class="topbar">
+  <div class="logo">Thedevhackit <span class="logo-by">by Seo</span></div>
+  <div class="divider"></div>
+  <button class="back-btn" id="backBtn" onclick="goHome()">← 홈</button>
+  <nav class="nav">
+    <button class="nav-btn active" id="nav0" onclick="goHome()">Ip tracker</button>
+    <button class="nav-btn" id="nav1" onclick="openTool('apk')">APK hacking</button>
+    <button class="nav-btn" id="nav2" onclick="openTool('site')">Site hacking</button>
+  </nav>
+</div>
+
+<div class="page">
+  <div class="home show" id="homeView">
+    <div class="home-title">
+      <h1>The<span>dev</span>hackit</h1>
+      <p>by Seo &nbsp;·&nbsp; APK hacking &nbsp;·&nbsp; Site hacking</p>
+    </div>
+    <div class="tool-grid">
+      <div class="tool-card" onclick="openTool('apk')">
+        <div class="tc-label">APK hacking</div>
+        <div class="tc-name">APK 리소스 해킹툴</div>
+        <div class="tc-desc">APK 파일을 업로드하면 내장 이미지 리소스를 추출합니다. 파일명·해상도·포맷·용량을 확인하고 포맷 변환 및 리사이즈 후 다운로드할 수 있습니다.</div>
+        <div class="tc-enter"><span>열기</span><span>→</span></div>
+      </div>
+      <div class="tool-card" onclick="openTool('site')">
+        <div class="tc-label">Site hacking</div>
+        <div class="tc-name">사이트 실시간 해킹툴</div>
+        <div class="tc-desc">URL을 입력하면 페이지를 로드합니다. CSS 속성 오버라이드, 선택자 기반 스타일 주입, 텍스트 오버라이드로 실시간 편집이 가능합니다.</div>
+        <div class="tc-enter"><span>열기</span><span>→</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="apkView">
+    <div class="apk-layout" style="position:relative">
+      <div class="apk-overlay" id="apkOverlay">
+        <div class="spinner"></div>
+        <div class="overlay-txt" id="overlayTxt">분석 중...</div>
+      </div>
+      <div class="apk-sidebar">
+        <div class="sidebar-head">리소스 목록<span id="imgCounter">0</span></div>
+        <div class="sidebar-list" id="sidebarList">
+          <div style="padding:28px 16px;text-align:center;font-size:11px;color:var(--muted)">APK를 업로드하세요</div>
+        </div>
+      </div>
+      <div class="apk-main">
+        <div class="dropzone" id="dropzone"
+          onclick="document.getElementById('apkFile').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <input type="file" id="apkFile" accept=".apk,.zip" onchange="loadApk(this.files[0])">
+          <div class="dz-title">APK / ZIP 업로드</div>
+          <div class="dz-sub">드래그 앤 드롭 또는 클릭 &nbsp;·&nbsp; <code>.apk</code> <code>.zip</code></div>
+        </div>
+        <div class="edit-wrap" id="editWrap" style="margin-top:24px">
+          <div class="edit-header">RESOURCE EDITOR &nbsp;<span id="editName2">—</span></div>
+          <div class="edit-body">
+            <div class="edit-preview"><img id="editPreviewImg" src="" alt=""></div>
+            <div class="edit-fields">
+              <div class="field"><div class="field-label">파일명 (확장자 제외)</div><input class="field-input" id="editFilename" type="text"></div>
+              <div class="field"><div class="field-label">출력 포맷</div><select class="field-input" id="editFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></div>
+              <div class="field">
+                <div class="field-label">해상도 (px)</div>
+                <div class="resize-row">
+                  <input class="field-input" id="editW" type="number" placeholder="Width" style="width:90px">
+                  <span class="resize-sep">×</span>
+                  <input class="field-input" id="editH" type="number" placeholder="Height" style="width:90px">
+                  <button class="lock-btn on" id="lockBtn" onclick="toggleLock()">⇔ 비율 고정</button>
+                </div>
+              </div>
+              <div class="field"><div class="field-label">원본 정보</div><div class="field-info-box" id="editMeta">—</div></div>
+              <div class="btn-row">
+                <button class="btn-primary" onclick="downloadEdited()">편집본 다운로드</button>
+                <button class="btn-secondary" onclick="downloadOriginal()">원본 다운로드</button>
+                <button class="btn-secondary" onclick="clearEdit()">닫기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="siteView">
+    <div class="site-layout">
+      <div class="site-urlbar">
+        <input class="url-input" id="urlInput" type="url" placeholder="https://example.com" onkeydown="if(event.key==='Enter')loadSite()">
+        <button class="url-btn" onclick="loadSite()">로드</button>
+      </div>
+      <div class="site-body">
+        <div class="frame-wrap">
+          <div class="frame-placeholder" id="framePlaceholder"><div class="ph-label">URL을 입력하고 로드하세요</div></div>
+          <iframe class="site-iframe" id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+        <div class="inspector">
+          <div class="insp-tabs">
+            <button class="insp-tab active" onclick="switchInspTab('style',this)">Style</button>
+            <button class="insp-tab" onclick="switchInspTab('selector',this)">Selector</button>
+            <button class="insp-tab" onclick="switchInspTab('custom',this)">Custom CSS</button>
+          </div>
+          <div class="insp-body">
+            <div id="tabStyle">
+              <div class="insp-section"><div class="insp-section-head">Typography</div><div class="insp-section-body" id="cssTypo"></div></div>
+              <div class="insp-section"><div class="insp-section-head">Colors</div><div class="insp-section-body" id="cssColors"></div></div>
+              <div class="insp-section"><div class="insp-section-head">Layout</div><div class="insp-section-body" id="cssLayout"></div></div>
+              <div class="insp-section"><div class="insp-section-head">Components</div><div class="insp-section-body" id="cssComp"></div></div>
+            </div>
+            <div id="tabSelector" style="display:none">
+              <div class="insp-pad">
+                <span class="insp-label">CSS 선택자 + 속성</span>
+                <input class="sel-query" id="selQuery" type="text" placeholder="선택자 (예: h1, .header, #logo)">
+                <div class="sel-row">
+                  <input class="sel-prop-i" id="selProp" type="text" placeholder="property" style="margin-bottom:0">
+                  <input class="sel-val-i" id="selVal" type="text" placeholder="value" style="margin-bottom:0">
+                  <button class="sel-apply" onclick="applySelector()">적용</button>
+                </div>
+                <div class="section-gap">
+                  <span class="insp-label">텍스트 오버라이드</span>
+                  <input class="sel-query" id="selTextTarget" type="text" placeholder="선택자">
+                  <div class="sel-row"><input class="sel-val-i" id="selTextVal" type="text" placeholder="변경할 텍스트" style="margin-bottom:0"><button class="sel-apply" onclick="applyTextOverride()">적용</button></div>
+                </div>
+                <div class="section-gap">
+                  <span class="insp-label">요소 숨기기 / 표시</span>
+                  <input class="sel-query" id="selHideTarget" type="text" placeholder="선택자">
+                  <div class="sel-row"><button class="sel-apply" style="flex:1" onclick="applyHide('none')">숨기기</button><button class="sel-apply ghost" style="flex:1" onclick="applyHide('block')">표시</button></div>
+                </div>
+              </div>
+            </div>
+            <div id="tabCustom" style="display:none">
+              <div class="insp-pad">
+                <span class="insp-label">Custom CSS 주입</span>
+                <textarea class="custom-css-area" id="customCss" placeholder="selector {&#10;  property: value;&#10;}"></textarea>
+                <button class="apply-full-btn" onclick="applyCustomCss()">CSS 주입</button>
+                <div class="section-gap"><span class="insp-label">주입 이력</span><div id="cssLog"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="statusbar"><span class="status-dot" id="statusDot"></span><span id="statusTxt">대기 중</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ══════════════════════════════════════════
+//  3D BACKGROUND
+// ══════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 120);
+  camera.position.set(0, 0, 6);
+
+  // Wireframe boxes - floating grid
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const edgeGeo = new THREE.EdgesGeometry(boxGeo);
+  const COLS = [0x2d5ccc, 0x1a7a4a, 0x8844cc, 0x1e3a80, 0x0d5533];
+  const cubes = [];
+
+  for(let i = 0; i < 70; i++){
+    const col = COLS[i % COLS.length];
+    const op = Math.random()*0.22 + 0.05;
+    const mat = new THREE.LineBasicMaterial({color:col, transparent:true, opacity:op});
+    const mesh = new THREE.LineSegments(edgeGeo, mat);
+    const scale = Math.random()*0.35 + 0.08;
+    mesh.scale.setScalar(scale);
+    mesh.position.set(
+      (Math.random()-0.5)*22,
+      (Math.random()-0.5)*14,
+      (Math.random()-0.5)*12 - 2
+    );
+    mesh.rotation.set(Math.random()*Math.PI*2, Math.random()*Math.PI*2, Math.random()*Math.PI*2);
+    cubes.push({
+      mesh,
+      vx:(Math.random()-0.5)*0.0025,
+      vy:(Math.random()-0.5)*0.0025,
+      rx:(Math.random()-0.5)*0.007,
+      ry:(Math.random()-0.5)*0.007,
+    });
+    scene.add(mesh);
+  }
+
+  // Large distant wireframe plane grid
+  const planeGeo = new THREE.PlaneGeometry(40, 40, 20, 20);
+  const planeEdge = new THREE.EdgesGeometry(planeGeo);
+  const planeMat = new THREE.LineBasicMaterial({color:0x111122, transparent:true, opacity:0.5});
+  const plane = new THREE.LineSegments(planeEdge, planeMat);
+  plane.rotation.x = -Math.PI / 3;
+  plane.position.set(0, -5, -8);
+  scene.add(plane);
+
+  // Sparse point cloud
+  const pointsGeo = new THREE.BufferGeometry();
+  const pts = [];
+  for(let i=0;i<200;i++){
+    pts.push((Math.random()-0.5)*30,(Math.random()-0.5)*20,(Math.random()-0.5)*15-4);
+  }
+  pointsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts,3));
+  const pointsMat = new THREE.PointsMaterial({color:0x334466, size:0.035, transparent:true, opacity:0.7});
+  scene.add(new THREE.Points(pointsGeo, pointsMat));
+
+  scene.fog = new THREE.FogExp2(0x070709, 0.04);
+
+  let mx=0, my=0, tmx=0, tmy=0;
+  document.addEventListener('mousemove',e=>{
+    tmx = (e.clientX/window.innerWidth - 0.5)*2;
+    tmy = (e.clientY/window.innerHeight - 0.5)*2;
+  });
+
+  window.addEventListener('resize',()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t=0;
+  (function animate(){
+    requestAnimationFrame(animate);
+    t += 0.004;
+    mx += (tmx - mx) * 0.025;
+    my += (tmy - my) * 0.025;
+
+    camera.position.x = mx * 0.5;
+    camera.position.y = -my * 0.3 + Math.sin(t*0.4)*0.1;
+    camera.lookAt(0, 0, 0);
+
+    cubes.forEach(({mesh,vx,vy,rx,ry})=>{
+      mesh.position.x += vx;
+      mesh.position.y += vy;
+      mesh.rotation.x += rx;
+      mesh.rotation.y += ry;
+      if(mesh.position.x>12) mesh.position.x=-12;
+      if(mesh.position.x<-12) mesh.position.x=12;
+      if(mesh.position.y>8) mesh.position.y=-8;
+      if(mesh.position.y<-8) mesh.position.y=8;
+    });
+
+    plane.position.y = -5 + Math.sin(t*0.3)*0.15;
+
+    renderer.render(scene, camera);
+  })();
+
+  setTimeout(()=>canvas.classList.add('ready'), 80);
+})();
+
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function toast(msg,dur=2400){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+function setStatus(state,txt){
+  document.getElementById('statusDot').className='status-dot'+(state?' '+state:'');
+  document.getElementById('statusTxt').textContent=txt;
+}
+
+// ══════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════
+function goHome(){
+  document.getElementById('homeView').classList.add('show');
+  document.getElementById('apkView').classList.remove('show');
+  document.getElementById('siteView').classList.remove('show');
+  document.getElementById('backBtn').classList.remove('show');
+  ['nav0','nav1','nav2'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',i===0));
+}
+function openTool(t){
+  document.getElementById('homeView').classList.remove('show');
+  const apkEl=document.getElementById('apkView');
+  const siteEl=document.getElementById('siteView');
+  const isApk=t==='apk';
+  apkEl.classList.toggle('show',isApk);
+  siteEl.classList.toggle('show',!isApk);
+  if(isApk){apkEl.classList.add('anim-in');setTimeout(()=>apkEl.classList.remove('anim-in'),400);}
+  else{siteEl.classList.add('anim-in');setTimeout(()=>siteEl.classList.remove('anim-in'),400);}
+  document.getElementById('backBtn').classList.add('show');
+  ['nav0','nav1','nav2'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',(isApk&&i===1)||(!isApk&&i===2)));
+}
+
+// ══════════════════════════════════════════
+//  APK INSPECTOR
+// ══════════════════════════════════════════
+let images=[],selImg=null,lockRatio=true,origRatio=1;
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('dropzone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];if(f)loadApk(f);
+}
+function loadApk(file){
+  if(!file)return;
+  showOverlay('분석 중...');
+  if(typeof JSZip==='undefined'){
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+    s.onload=()=>extractImages(file);
+    s.onerror=()=>{hideOverlay();toast('JSZip 로드 실패. 샘플 표시.');loadSampleImages();}
+    document.head.appendChild(s);
+  } else extractImages(file);
+}
+function extractImages(file){
+  JSZip.loadAsync(file).then(zip=>{
+    images=[];
+    const exts=/\.(png|jpg|jpeg|webp|gif|bmp|svg)$/i;
+    const tasks=[];
+    zip.forEach((path,entry)=>{
+      if(!entry.dir&&exts.test(path)){
+        tasks.push(entry.async('blob').then(blob=>new Promise(res=>{
+          if(path.endsWith('.svg')){images.push({name:path.split('/').pop(),path,blob,url:URL.createObjectURL(blob),width:0,height:0,ext:'svg',size:blob.size});res();}
+          else{const url=URL.createObjectURL(blob);const img=new Image();img.onload=()=>{images.push({name:path.split('/').pop(),path,blob,url,width:img.naturalWidth,height:img.naturalHeight,ext:path.split('.').pop().toLowerCase(),size:blob.size});res();};img.onerror=()=>res();img.src=url;}
+        })));
+      }
+    });
+    Promise.all(tasks).then(()=>{hideOverlay();if(!images.length){toast('이미지 없음. 샘플 표시.');loadSampleImages();return;}renderSidebar();toast(`${images.length}개 리소스 추출 완료`);});
+  }).catch(()=>{hideOverlay();toast('파싱 실패. 샘플 표시.');loadSampleImages();});
+}
+function loadSampleImages(){
+  const s=[
+    {name:'ic_launcher.png',w:192,h:192,c:'#1a3a7a'},{name:'ic_launcher_round.png',w:192,h:192,c:'#0d5533'},
+    {name:'bg_splash.png',w:1080,h:1920,c:'#0a0a0f'},{name:'ic_menu.png',w:48,h:48,c:'#6633aa'},
+    {name:'logo.webp',w:512,h:256,c:'#1a3a7a'},{name:'banner.jpg',w:1200,h:400,c:'#111'},
+    {name:'avatar.webp',w:128,h:128,c:'#0d5533'},{name:'ic_close.png',w:24,h:24,c:'#333'},
+    {name:'ic_back.png',w:24,h:24,c:'#444'},{name:'drawable_bg.png',w:360,h:640,c:'#0a0a14'},
+  ];
+  images=[];let done=0;
+  s.forEach(si=>{
+    const c=document.createElement('canvas');
+    const sw=Math.min(si.w,200),sh=Math.min(si.h,200);
+    c.width=sw;c.height=sh;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle=si.c;ctx.fillRect(0,0,sw,sh);
+    ctx.fillStyle='rgba(255,255,255,.13)';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(si.name,sw/2,sh/2-6);
+    ctx.fillStyle='rgba(255,255,255,.07)';ctx.font='10px sans-serif';ctx.fillText(`${si.w}×${si.h}`,sw/2,sh/2+10);
+    c.toBlob(blob=>{images.push({name:si.name,path:si.name,blob,url:URL.createObjectURL(blob),width:si.w,height:si.h,ext:si.name.split('.').pop(),size:blob.size});if(++done===s.length)renderSidebar();});
+  });
+}
+function renderSidebar(){
+  const list=document.getElementById('sidebarList');
+  document.getElementById('imgCounter').textContent=images.length;
+  list.innerHTML='';
+  images.forEach((img,i)=>{
+    const item=document.createElement('div');item.className='sidebar-item';
+    item.style.animationDelay=(i*0.025)+'s';
+    const size=img.size>1024?(img.size/1024).toFixed(1)+'KB':img.size+'B';
+    const res=img.width>0?`${img.width}×${img.height}px · `:'';
+    item.innerHTML=`<img class="si-thumb" src="${img.url}" alt=""><div class="si-info"><div class="si-name">${img.name}</div><div class="si-meta">${res}${size}</div></div><span class="ext-badge ext-${img.ext}">${img.ext}</span>`;
+    item.onclick=()=>selectImg(i,item);
+    list.appendChild(item);
+  });
+}
+function selectImg(i,el){
+  document.querySelectorAll('.sidebar-item').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
+  selImg=images[i];origRatio=(selImg.width/selImg.height)||1;
+  const wrap=document.getElementById('editWrap');
+  wrap.classList.remove('show');requestAnimationFrame(()=>wrap.classList.add('show'));
+  document.getElementById('editPreviewImg').src=selImg.url;
+  document.getElementById('editName2').textContent=selImg.name;
+  document.getElementById('editFilename').value=selImg.name.replace(/\.[^.]+$/,'');
+  document.getElementById('editFormat').value=selImg.ext==='jpg'?'jpeg':selImg.ext==='webp'?'webp':'png';
+  document.getElementById('editW').value=selImg.width;
+  document.getElementById('editH').value=selImg.height;
+  document.getElementById('editMeta').innerHTML=`<b>경로:</b> ${selImg.path}<br><b>해상도:</b> ${selImg.width} × ${selImg.height}px<br><b>포맷:</b> ${selImg.ext.toUpperCase()}<br><b>용량:</b> ${selImg.size>1024?(selImg.size/1024).toFixed(1)+'KB':selImg.size+'B'}`;
+  document.getElementById('editW').oninput=function(){if(lockRatio)document.getElementById('editH').value=Math.round(this.value/origRatio)||1};
+  document.getElementById('editH').oninput=function(){if(lockRatio)document.getElementById('editW').value=Math.round(this.value*origRatio)||1};
+}
+function toggleLock(){lockRatio=!lockRatio;document.getElementById('lockBtn').classList.toggle('on',lockRatio);}
+function clearEdit(){document.getElementById('editWrap').classList.remove('show');document.querySelectorAll('.sidebar-item').forEach(e=>e.classList.remove('active'));selImg=null;}
+function downloadEdited(){
+  if(!selImg){toast('리소스를 선택하세요');return;}
+  const w=parseInt(document.getElementById('editW').value)||selImg.width;
+  const h=parseInt(document.getElementById('editH').value)||selImg.height;
+  const fmt=document.getElementById('editFormat').value;
+  const name=(document.getElementById('editFilename').value||'image')+'.'+(fmt==='jpeg'?'jpg':fmt);
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');const img=new Image();
+  img.onload=()=>{ctx.drawImage(img,0,0,w,h);cv.toBlob(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();toast(`${name} 다운로드`);},`image/${fmt}`,0.92);};
+  img.src=selImg.url;
+}
+function downloadOriginal(){if(!selImg){toast('리소스를 선택하세요');return;}const a=document.createElement('a');a.href=selImg.url;a.download=selImg.name;a.click();toast(`${selImg.name} 원본 다운로드`);}
+function showOverlay(t){document.getElementById('overlayTxt').textContent=t;document.getElementById('apkOverlay').classList.add('show');}
+function hideOverlay(){document.getElementById('apkOverlay').classList.remove('show');}
+
+// ══════════════════════════════════════════
+//  SITE INSPECTOR
+// ══════════════════════════════════════════
+function loadSite(){
+  let url=document.getElementById('urlInput').value.trim();
+  if(!url){toast('URL을 입력하세요');return;}
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  setStatus('loading','로딩 중');
+  const frame=document.getElementById('siteFrame');
+  const ph=document.getElementById('framePlaceholder');
+  frame.src=url;frame.classList.add('show');ph.classList.add('hide');
+  frame.onload=()=>{setStatus('ok','로드 완료');frame.classList.add('loaded');buildStylePanel();toast('페이지 로드 완료');};
+  frame.onerror=()=>{setStatus('','로드 실패');toast('로드 실패');};
+}
+
+const styleGroups={
+  typo:[{sel:'body',prop:'font-family'},{sel:'body',prop:'font-size'},{sel:'body',prop:'line-height'},{sel:'h1',prop:'font-size'},{sel:'h2',prop:'font-size'},{sel:'p',prop:'font-size'},{sel:'a',prop:'text-decoration'}],
+  colors:[{sel:'body',prop:'background-color'},{sel:'body',prop:'color'},{sel:'a',prop:'color'},{sel:'h1,h2,h3',prop:'color'},{sel:'header,.header,.navbar',prop:'background-color'},{sel:'footer,.footer',prop:'background-color'}],
+  layout:[{sel:'.container,.wrapper',prop:'max-width'},{sel:'.container,.wrapper',prop:'padding'},{sel:'body',prop:'margin'},{sel:'section,article',prop:'padding'}],
+  comp:[{sel:'button,.btn',prop:'background-color'},{sel:'button,.btn',prop:'color'},{sel:'button,.btn',prop:'border-radius'},{sel:'button,.btn',prop:'border'},{sel:'input,textarea',prop:'border'},{sel:'input,textarea',prop:'border-radius'}]
+};
+
+function buildStylePanel(){
+  const map={typo:'cssTypo',colors:'cssColors',layout:'cssLayout',comp:'cssComp'};
+  Object.keys(map).forEach(k=>{
+    const el=document.getElementById(map[k]);el.innerHTML='';
+    styleGroups[k].forEach(item=>{
+      const row=document.createElement('div');row.className='css-row';
+      row.innerHTML=`<div style="min-width:0;flex:1"><span class="css-sel">${item.sel}</span><span class="css-prop">${item.prop}</span></div><input class="css-val" type="text" placeholder="값 입력" data-sel="${item.sel}" data-prop="${item.prop}" onkeydown="if(event.key==='Enter')applyStyleRow(this)"><button class="css-apply" onclick="applyStyleRow(this.previousElementSibling)">적용</button>`;
+      el.appendChild(row);
+    });
+  });
+}
+function injectCss(css){
+  const frame=document.getElementById('siteFrame');
+  try{
+    const doc=frame.contentDocument||frame.contentWindow.document;
+    let s=doc.getElementById('__dhk__');
+    if(!s){s=doc.createElement('style');s.id='__dhk__';(doc.head||doc.documentElement).appendChild(s);}
+    s.textContent+='\n'+css;
+    const log=document.getElementById('cssLog');
+    const d=document.createElement('div');d.className='css-log-item';
+    d.textContent=css.length>58?css.slice(0,58)+'…':css;log.appendChild(d);
+    return true;
+  }catch(e){toast('CORS 제한: 접근 불가');return false;}
+}
+function applyStyleRow(input){
+  const v=input.value.trim();if(!v){toast('값을 입력하세요');return;}
+  if(injectCss(`${input.dataset.sel}{${input.dataset.prop}:${v}!important}`))toast(`${input.dataset.prop}: ${v} 적용`);
+}
+function applySelector(){
+  const sel=document.getElementById('selQuery').value.trim();
+  const prop=document.getElementById('selProp').value.trim();
+  const val=document.getElementById('selVal').value.trim();
+  if(!sel||!prop||!val){toast('선택자, 속성, 값을 입력하세요');return;}
+  if(injectCss(`${sel}{${prop}:${val}!important}`))toast('적용 완료');
+}
+function applyTextOverride(){
+  const sel=document.getElementById('selTextTarget').value.trim();
+  const txt=document.getElementById('selTextVal').value;
+  if(!sel){toast('선택자를 입력하세요');return;}
+  try{const doc=document.getElementById('siteFrame').contentDocument;let n=0;doc.querySelectorAll(sel).forEach(el=>{el.textContent=txt;n++;});toast(`${n}개 요소 텍스트 변경`);}
+  catch(e){toast('CORS 제한');}
+}
+function applyHide(disp){
+  const sel=document.getElementById('selHideTarget').value.trim();
+  if(!sel){toast('선택자를 입력하세요');return;}
+  if(injectCss(`${sel}{display:${disp}!important}`))toast(disp==='none'?`${sel} 숨김`:`${sel} 표시`);
+}
+function applyCustomCss(){
+  const css=document.getElementById('customCss').value.trim();
+  if(!css){toast('CSS를 입력하세요');return;}
+  if(injectCss(css))toast('Custom CSS 주입 완료');
+}
+function switchInspTab(tab,btn){
+  document.querySelectorAll('.insp-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tabStyle','tabSelector','tabCustom'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById(tab==='style'?'tabStyle':tab==='selector'?'tabSelector':'tabCustom').style.display='';
+}
+
+buildStylePanel();
+</script>
+</body>
+</html>
